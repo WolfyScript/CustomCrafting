@@ -2,6 +2,7 @@ package com.wolfyscript.customcrafting.core.commands
 
 import com.mojang.brigadier.CommandDispatcher
 import com.mojang.brigadier.context.CommandContext
+import com.mojang.brigadier.suggestion.SuggestionProvider
 import com.wolfyscript.customcrafting.core.CustomCrafting
 import com.wolfyscript.customcrafting.CustomCraftingProvider
 import com.wolfyscript.customcrafting.core.util.CUSTOMCRAFTING_NAMESPACE
@@ -13,7 +14,12 @@ import com.wolfyscript.scafall.identifier.toScafall
 import net.minecraft.commands.CommandSourceStack
 import net.minecraft.commands.Commands
 import net.minecraft.commands.arguments.IdentifierArgument
+import net.minecraft.commands.suggestions.CustomSuggestion
+import net.minecraft.commands.suggestions.SuggestLiteralString
+import net.minecraft.commands.suggestions.SuggestionProviders
 import net.minecraft.network.chat.Component
+import net.minecraft.server.permissions.PermissionCheck
+import net.minecraft.server.permissions.PermissionProviderCheck
 import net.minecraft.server.permissions.Permissions
 
 object RecipesCommand {
@@ -23,7 +29,7 @@ object RecipesCommand {
     fun register(dispatcher: CommandDispatcher<CommandSourceStack>) {
         sequenceOf(ROOT_NAME, "cc:$ROOT_NAME", "${Key.CUSTOMCRAFTING_NAMESPACE}:$ROOT_NAME").forEach { alias ->
             dispatcher.register(
-                Commands.literal(alias).requires { it.permissions().hasPermission(Permissions.COMMANDS_GAMEMASTER) }.apply {
+                Commands.literal(alias).requires(PermissionProviderCheck(PermissionCheck.Require(Permissions.COMMANDS_GAMEMASTER))).apply {
                     then(Commands.literal("reload").executes { reload(CustomCraftingProvider.get()) })
                     then(Commands.literal("status").executes { ctx ->
                         printStatus(ctx, CustomCraftingProvider.get())
@@ -37,14 +43,14 @@ object RecipesCommand {
 
                                 ctx.source.sendSuccess({ Component.literal("Disabled Recipe $recipeKey") }, false)
                                 return@executes SUCCESS_RESULT
-                            }.suggests { ctx, builder ->
+                            }.suggests(SuggestionProviders.serverOnly { _, _, builder ->
                                 CustomCraftingProvider.get().server!!.recipeManager.recipesLoadedByCC
                                     .map { it.toString() }
                                     .filter { it.startsWith(builder.remaining) }
                                     .forEach { builder.suggest(it) }
 
-                                return@suggests builder.buildFuture()
-                            })
+                                return@serverOnly builder.buildFuture()
+                            }))
                     )
                     then(
                         Commands.literal("enable")
@@ -54,14 +60,16 @@ object RecipesCommand {
 
                                 ctx.source.sendSuccess({ Component.literal("Enabled Recipe $recipeKey") }, false)
                                 return@executes SUCCESS_RESULT
-                            }.suggests { ctx, builder ->
-                                CustomCraftingProvider.get().server!!.recipeManager.disabledRecipes
-                                    .map { it.toString() }
-                                    .filter { it.startsWith(builder.remaining) }
-                                    .forEach { builder.suggest(it) }
+                            }.suggests(
+                                SuggestionProviders.serverOnly { _, _, builder ->
+                                    CustomCraftingProvider.get().server!!.recipeManager.disabledRecipes
+                                        .map { it.toString() }
+                                        .filter { it.startsWith(builder.remaining) }
+                                        .forEach { builder.suggest(it) }
 
-                                return@suggests builder.buildFuture()
-                            })
+                                    return@serverOnly builder.buildFuture()
+                                }
+                            ))
                     )
                 }
             )

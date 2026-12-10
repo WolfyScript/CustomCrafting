@@ -52,7 +52,7 @@ internal class ProcessRepairingCustomImpl(
                 (additionStack?.getOrDefault(DataComponents.REPAIR_COST, 0) ?: 0)
 
         var result = baseStack.copy()
-        var cost = 0
+        var cost: Long = 0
         menu.setData(0, 0)
 
         if (baseStack.isEmpty) {
@@ -102,7 +102,7 @@ internal class ProcessRepairingCustomImpl(
             }
         }
 
-        var renameCost = 0
+        var renameCost: Long = 0
         if (rename != null) {
             // rename item
             renameCost = if (!input.itemName.isNullOrBlank()) {
@@ -114,18 +114,18 @@ internal class ProcessRepairingCustomImpl(
                     }
                     result.set(DataComponents.CUSTOM_NAME, name)
 
-                    rename.cost
-                } else 0
+                    rename.cost.toLong()
+                } else 0L
             } else if (baseStack.has(DataComponents.CUSTOM_NAME)) {
                 result.remove(DataComponents.CUSTOM_NAME)
 
-                rename.cost
-            } else 0
+                rename.cost.toLong()
+            } else 0L
             cost += renameCost
         }
 
         // apply cost to menu
-        val totalCost = if (cost <= 0) 0 else Mth.clamp(cost + existingCost, 0, Int.MAX_VALUE)
+        val totalCost = if (cost <= 0) 0 else Math.clamp(cost + existingCost, 0, Int.MAX_VALUE)
         menu.setData(0, totalCost)
 
         // apply new repair cost to result item
@@ -134,7 +134,7 @@ internal class ProcessRepairingCustomImpl(
             additionStack?.getOrDefault(DataComponents.REPAIR_COST, 0) ?: 0
         )
 
-        if (renameCost != cost || renameCost == 0 || rename?.increaseRepairCost == true) {
+        if (renameCost != cost || renameCost == 0L || rename?.increaseRepairCost == true) {
             // only increase cost when repairing and/or enchanting, or specifically enabled
             increasedRepairCost = AnvilMenu.calculateIncreasedRepairCost(increasedRepairCost)
         }

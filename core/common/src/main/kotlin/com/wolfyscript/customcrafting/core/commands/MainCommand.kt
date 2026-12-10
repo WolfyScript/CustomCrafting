@@ -7,12 +7,15 @@ import com.wolfyscript.scafall.identifier.Key
 import net.minecraft.commands.CommandSourceStack
 import net.minecraft.commands.Commands
 import net.minecraft.network.chat.Component
+import net.minecraft.server.permissions.PermissionCheck
+import net.minecraft.server.permissions.PermissionProviderCheck
+import net.minecraft.server.permissions.Permissions
 
 object MainCommand {
 
     fun register(dispatcher: CommandDispatcher<CommandSourceStack>) {
         sequenceOf("cc", Key.CUSTOMCRAFTING_NAMESPACE).forEach {
-            dispatcher.register(Commands.literal(it)
+            dispatcher.register(Commands.literal(it).requires(PermissionProviderCheck(PermissionCheck.Require(Permissions.COMMANDS_GAMEMASTER)))
                 .then(Commands.literal("info").executes {
 
                     CustomCraftingProvider.get().logger.info("Ran CustomCrafting info")

@@ -32,8 +32,8 @@ public abstract class CraftingResultSlotMixin extends Slot {
     @Final
     private CraftingContainer craftSlots;
 
-    private CraftingResultSlotMixin(Container container, int slot, int x, int y) {
-        super(container, slot, x, y);
+    private CraftingResultSlotMixin(Container container, int slot, int x, int y, Slot.Section section) {
+        super(container, slot, x, y, section);
     }
 
     @Inject(

@@ -24,15 +24,15 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 @Mixin(targets = "net.minecraft.world.inventory.StonecutterMenu$2")
 public abstract class StonecutterResultSlotMixin extends Slot {
 
-    private StonecutterResultSlotMixin(Container container, int slot, int x, int y) {
-        super(container, slot, x, y);
+    private StonecutterResultSlotMixin(Container container, int slot, int x, int y, Slot.Section section) {
+        super(container, slot, x, y, section);
     }
 
     @Unique
     private StonecutterMenu stonecutterMenu;
 
     @Inject(at = @At("TAIL"), method = "<init>")
-    private void onInit(StonecutterMenu this$0, Container container, int slot, int x, int y, ContainerLevelAccess par6, CallbackInfo ci) {
+    private void onInit(StonecutterMenu this$0, Container container, int slot, int x, int y, Section section, ContainerLevelAccess par7, CallbackInfo ci) {
         this.stonecutterMenu = this$0;
     }
 

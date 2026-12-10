@@ -15,6 +15,7 @@ import net.minecraft.world.entity.ExperienceOrb;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.ContainerLevelAccess;
 import net.minecraft.world.inventory.GrindstoneMenu;
+import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
@@ -47,7 +48,7 @@ public class GrindstoneResultSlotsMixin implements GrindstoneResultSlotsExt {
      * Bypass for error thrown by @Shadow field this$0
      */
     @Inject(at = @At("TAIL"), method = "<init>")
-    private void initGrindstoneMenu(GrindstoneMenu this$0, Container container, int slot, int x, int y, ContainerLevelAccess par6, CallbackInfo ci) {
+    private void initGrindstoneMenu(GrindstoneMenu this$0, Container container, int slot, int x, int y, Slot.Section section, ContainerLevelAccess par7, CallbackInfo ci) {
         grindstoneMenu = this$0;
     }
 

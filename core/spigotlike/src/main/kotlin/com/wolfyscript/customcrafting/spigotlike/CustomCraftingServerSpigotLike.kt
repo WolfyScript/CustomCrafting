@@ -30,7 +30,7 @@ class CustomCraftingServerSpigotLike(val customCrafting: CustomCrafting, val plu
             registerDisplayRecipes(recipeManager.recipes())
         }
 
-        ScafallProvider.get().server?.minecraftServer?.commands?.dispatcher?.let {
+        ScafallProvider.get().server?.minecraftServer?.commands?.upstreamDispatcher?.let {
             CCCommands.registerCommands(it)
         }
 
