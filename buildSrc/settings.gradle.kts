@@ -20,7 +20,7 @@ dependencyResolutionManagement {
             from(files("../gradle/libs.versions.toml"))
         }
         create("sharedLibs") {
-            from("com.wolfyscript.scafall:scafall-versions:2.1.0")
+            from("com.wolfyscript.scafall:scafall-versions:2.2.0")
         }
     }
 }
